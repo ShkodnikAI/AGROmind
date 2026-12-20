@@ -1,18 +1,16 @@
-// AGROmind: public site + assistant shell (RU / BY / EN).
-// Run:  mlog serve site/main.mlog
+// AGROmind public shell (RU / BY / EN) — templates + dictionaries.
+// Imported by the root entry main.mlog (import ./site/shell as shell).
 // Static files (/static/*: logo, css) are served by the reverse proxy (deploy/Caddyfile).
 //
 // Conventions (mirrors tega-platform):
-//  - render() always escapes; template_render() {{ }} for text, {{{ }}} for trusted fragments only.
-//  - A route returns an Html value directly (`return HomePage(...)`).
-//  - Texts live in Dict* patterns, one per language; adding a key means adding it to all three.
-//  - Phase 0 (W00): skeleton shell only. Assistant cards / garden / calendar land in later waves.
+//  - render()/template_render() always escape; {{ }} text, {{{ }}} trusted fragments only.
+//  - Texts live in Dict* patterns, one per language; a new key goes into all three.
 
 pattern DictRu(_x: String) -> Map {
   return {
   brand: "AGROmind",
   slogan: "Интерактивный помощник садовода",
-  wip: "Скелет проекта (фаза 0) — разделы наполняются по волнам",
+  wip: "W01 — реестр сада и помощник наполняются по волнам",
   title_home: "Главная",
   h1: "Ваш сад — под присмотром помощника",
   lead: "Вовремя подскажет, предупредит о граде и заморозках, напомнит о поливе и агроприёмах, посоветует, как спроектировать автополив.",
@@ -26,7 +24,7 @@ pattern DictRu(_x: String) -> Map {
   nav_family: "Семья",
   cta: "Открыть помощника",
   soon: "Скоро",
-  legal: "AGROmind · Apache-2.0 · фаза 0"
+  legal: "AGROmind · Apache-2.0 · W01"
   }
 }
 
@@ -34,7 +32,7 @@ pattern DictBe(_x: String) -> Map {
   return {
   brand: "AGROmind",
   slogan: "Інтэрактыўны памочнік садоўніка",
-  wip: "Шкілет праекта (фаза 0) — раздзелы напаўняюцца па хвалях",
+  wip: "W01 — рэестр саду і памочнік напаўняюцца па хвалях",
   title_home: "Галоўная",
   h1: "Ваш сад — пад прыглядам памочніка",
   lead: "Своечасова падкажа, папярэдзіць пра град і замаразкі, нагадае пра паліў і аграпрыёмы.",
@@ -48,7 +46,7 @@ pattern DictBe(_x: String) -> Map {
   nav_family: "Сям'я",
   cta: "Адкрыць памочніка",
   soon: "Хутка",
-  legal: "AGROmind · Apache-2.0 · фаза 0"
+  legal: "AGROmind · Apache-2.0 · W01"
   }
 }
 
@@ -56,7 +54,7 @@ pattern DictEn(_x: String) -> Map {
   return {
   brand: "AGROmind",
   slogan: "An interactive gardener's assistant",
-  wip: "Project skeleton (phase 0) — sections fill in by waves",
+  wip: "W01 — garden registry and assistant fill in by waves",
   title_home: "Home",
   h1: "Your garden, watched over by an assistant",
   lead: "Warns about hail and frost in time, reminds about watering and agro-tasks, advises on irrigation design.",
@@ -70,7 +68,7 @@ pattern DictEn(_x: String) -> Map {
   nav_family: "Family",
   cta: "Open assistant",
   soon: "Soon",
-  legal: "AGROmind · Apache-2.0 · phase 0"
+  legal: "AGROmind · Apache-2.0 · W01"
   }
 }
 
@@ -103,15 +101,15 @@ pattern HeadTpl(_x: String) -> String {
 <title>{{ title }} — {{ t.brand }}</title>
 <meta name=\"description\" content=\"{{ t.desc }}\">
 <link rel=\"icon\" type=\"image/png\" href=\"/static/logo.png\">
-<link rel=\"stylesheet\" href=\"/static/site.css?v=1\">
+<link rel=\"stylesheet\" href=\"/static/site.css?v=2\">
 </head>
 <body class=\"pg-{{ page }}\">
 <div class=\"wip\" role=\"status\">{{ t.wip }}</div>
 <header class=\"top\"><div class=\"wrap\">
 <a class=\"brand\" href=\"{{ home }}\" aria-label=\"{{ t.brand }}\"><img src=\"/static/logo.png\" width=\"160\" height=\"48\" alt=\"{{ t.brand }} — {{ t.slogan }}\"></a>
 <nav aria-label=\"{{ t.nav_aria }}\">
-<a href=\"{{ p }}/assistant\">{{ t.nav_assistant }}</a>
-<a href=\"{{ p }}/garden\">{{ t.nav_garden }}</a>
+<a href=\"/app/\">{{ t.nav_assistant }}</a>
+<a href=\"/app/\">{{ t.nav_garden }}</a>
 <a href=\"{{ p }}/calendar\">{{ t.nav_calendar }}</a>
 <a href=\"{{ p }}/reference\">{{ t.nav_ref }}</a>
 <a href=\"{{ p }}/family\">{{ t.nav_family }}</a>
@@ -142,7 +140,7 @@ pattern HomeTpl(_x: String) -> String {
 <p class=\"slogan\">{{ t.slogan }}</p>
 <h1>{{ t.h1 }}</h1>
 <p class=\"lead\">{{ t.lead }}</p>
-<div class=\"actions\"><a class=\"btn\" href=\"{{ p }}/assistant\">{{ t.cta }}</a></div>
+<div class=\"actions\"><a class=\"btn\" href=\"/app/\">{{ t.cta }}</a></div>
 </div></section>"
 }
 
@@ -158,13 +156,4 @@ pattern Shell(lang: String, slug: String, page: String, title: String, inner: Bo
 pattern HomePage(lang: String) -> Html {
   let d = Dict(lang)
   return Shell(lang, "/", "home", d.title_home, false, HomeTpl(""))
-}
-
-server {
-  port: 8080
-  middleware: [security_headers, rate_limit]
-
-  route "/" method=GET { return HomePage("ru") }
-  route "/be/" method=GET { return HomePage("be") }
-  route "/en/" method=GET { return HomePage("en") }
 }

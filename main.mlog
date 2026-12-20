@@ -1,0 +1,56 @@
+// AGROmind server entry (root). Run:  mlog serve main.mlog   (from repo root)
+//
+// Imports resolve relative to this file's directory (repo root):
+//   ./site/shell      — public RU/BY/EN shell (templates + dictionaries)
+//   ./agents/garden   — W01 domain engine (registry + age-engine + journal + export)
+//   ./agents/consultant — deterministic assistant cards
+//
+// session_auth (MX-004, owner decision «брать в Metalogos»): built-in /_auth/register|login|logout,
+// argon2id PHC, _mlog_session cookie (HttpOnly; Secure; SameSite=Strict), CSRF double-submit.
+// METALOGOS_HMAC_KEY must be set in production for sessions to survive restart (LIM-SAUTH-1).
+//
+// W01 scope: auth surface + domain engine (native tests) + local-first PWA (static/app, served by proxy).
+// Cloud garden CRUD with session→tenant binding is naryad W01-002 (S5 default-deny must bind owner_id
+// server-side; the /api/garden/demo route below is a fixed, owner-gated DEMO — no real user data).
+
+import ./site/shell as shell
+import ./agents/garden as garden
+import ./agents/consultant as consultant
+
+mlogserver {
+  port: 8080
+  host: "0.0.0.0"
+  session_auth: "true"
+  middleware: [csrf, session, security_headers, rate_limit]
+
+  // Public marketing shell
+  route "/" method=GET { return shell.HomePage("ru") }
+  route "/be/" method=GET { return shell.HomePage("be") }
+  route "/en/" method=GET { return shell.HomePage("en") }
+
+  // Public reference cards (no PII): deterministic assistant card by id
+  route "/api/cards" method=GET {
+    // S1: untrusted query input is validated into a trusted allowlist literal,
+    // never passed raw to a sink (the card body is static, the key is an enum).
+    let raw = query_param("id")
+    let id = if raw == "frost-warning" then "frost-warning" else "spring-nitrogen"
+    let card = consultant.CardById(id)
+    return set_header(respond("200 " + json_encode(card)), "Content-Type", "application/json")
+  }
+
+  // Protected gate proof: only an authenticated owner reaches this
+  route "/api/me" method=GET requires=[owner] {
+    return respond("200 owner-area")
+  }
+
+  // Protected DEMO of the domain engine over HTTP (fixed demo garden, no real user data).
+  // Real per-user garden CRUD lands in W01-002 with server-side owner_id binding.
+  route "/api/garden/demo" method=GET requires=[owner] {
+    if garden.CountPlants("demo") == 0 {
+      garden.AddGarden("demo", "demo-owner", "Демо-сад", "BY", 2026)
+      garden.AddPlant("demo", "яблоня", "Антоновка", "сеянец", 2020, "шпиндель")
+      garden.AddPlant("demo", "груша", "Лада", "айва", 2022, "пальметта")
+    }
+    return set_header(respond("200 " + garden.ExportGarden("demo")), "Content-Type", "application/json")
+  }
+}

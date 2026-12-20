@@ -1,0 +1,213 @@
+// AGROmind garden domain — W01 (registry + age-engine + journal + data ownership).
+//
+// Deterministic floor of the Degraded ladder. Schema-as-code (ADR-0060),
+// parameterized queries only (SQL_DYNAMIC is a refusal class — never concat SQL).
+// The event journal is APPEND-ONLY: gardens/plants/tasks are projections of it.
+// Data ownership: ExportGarden (full JSON) + grant-gated delete (IRREVERSIBLE_NO_GRANT).
+//
+// Authority: regulation / label > LLM (owner-confirmed). No LLM here.
+// Run tests:  mlog test agents/garden.mlog   (from repo root)
+
+db { url: "sqlite::memory:" }
+
+// Deterministic nitrogen floor (mirrors agents/consultant.mlog SpringNitrogenGrams).
+// Self-contained: this module is both a standalone test target and an import of main.mlog,
+// and mlog resolves imports relative to the ROOT entry dir — so no cross-module import here.
+// Real dose tables (age-engine + soil_zone + cultivar) seed into typed memory in W02.
+pattern NitrogenGrams(age: Int) -> Int {
+  if age < 1 { return 0 }
+  if age > 12 { return 360 }
+  return age * 30
+}
+
+schema garden {
+  table gardens {
+    id: String primary_key,
+    owner_id: String,
+    name: String,
+    region: String default("BY"),
+    created_year: Int
+  }
+  table plants {
+    id: Int primary_key auto_increment,
+    garden_id: String,
+    species: String,
+    variety: String,
+    rootstock: String default(""),
+    planted_year: Int,
+    training: String default("free"),
+    notes: String default("")
+  }
+  table plots {
+    id: Int primary_key auto_increment,
+    garden_id: String,
+    area_m2: Float,
+    orientation: String default("N"),
+    polygon: String default("[]")
+  }
+  table structures {
+    id: Int primary_key auto_increment,
+    garden_id: String,
+    kind: String,
+    height_m: Float,
+    position: String default("")
+  }
+  table soil_zones {
+    id: Int primary_key auto_increment,
+    garden_id: String,
+    label: String,
+    ph: Float default("6.5"),
+    texture: String default("loam"),
+    source: String default("manual")
+  }
+  table events {
+    id: Int primary_key auto_increment,
+    garden_id: String,
+    kind: String,
+    payload: String,
+    year: Int
+  }
+}
+
+// ---- Garden ----
+pattern AddGarden(id: String, owner: String, name: String, region: String, year: Int) -> String {
+  db_insert("gardens", { id: id, owner_id: owner, name: name, region: region, created_year: year })
+  AppendEvent(id, "garden_created", name, year)
+  return id
+}
+
+// ---- Plant registry (variety / rootstock / age / training are mandatory) ----
+pattern AddPlant(garden_id: String, species: String, variety: String, rootstock: String, planted_year: Int, training: String) -> Float {
+  let id = db_insert("plants", { garden_id: garden_id, species: species, variety: variety, rootstock: rootstock, planted_year: planted_year, training: training, notes: "" })
+  AppendEvent(garden_id, "plant_added", species + " " + variety, planted_year)
+  return id
+}
+
+pattern ListPlants(garden_id: String) -> List {
+  return query("SELECT id, species, variety, rootstock, planted_year, training FROM plants WHERE garden_id = ? ORDER BY id", [garden_id])
+}
+
+pattern CountPlants(garden_id: String) -> Int {
+  let rows = query("SELECT COUNT(*) AS n FROM plants WHERE garden_id = ?", [garden_id])
+  return rows[0].n
+}
+
+// ---- Age-engine: annual auto-grow + recalc of volumes ----
+pattern PlantAge(planted_year: Int, current_year: Int) -> Int {
+  let a = current_year - planted_year
+  if a < 0 { return 0 }
+  return a
+}
+
+pattern NitrogenForPlant(planted_year: Int, current_year: Int) -> Int {
+  return NitrogenGrams(PlantAge(planted_year, current_year))
+}
+
+// Annual rollover: recompute every plant's age-based volume, append ONE journal event.
+pattern AnnualRollover(garden_id: String, current_year: Int) -> String {
+  let rows = query("SELECT species, variety, planted_year FROM plants WHERE garden_id = ?", [garden_id])
+  let mut total_n = 0
+  let mut count = 0
+  each r in rows {
+    let age = PlantAge(r.planted_year, current_year)
+    total_n = total_n + NitrogenGrams(age)
+    count = count + 1
+  }
+  let payload = json_encode({ year: current_year, plants: count, total_nitrogen_g: total_n })
+  AppendEvent(garden_id, "annual_rollover", payload, current_year)
+  return payload
+}
+
+// ---- Plot model (polygon / orientation / structures / soil zones) ----
+pattern AddPlot(garden_id: String, area_m2: Float, orientation: String, polygon: String) -> Float {
+  return db_insert("plots", { garden_id: garden_id, area_m2: area_m2, orientation: orientation, polygon: polygon })
+}
+
+pattern AddStructure(garden_id: String, kind: String, height_m: Float, position: String) -> Float {
+  return db_insert("structures", { garden_id: garden_id, kind: kind, height_m: height_m, position: position })
+}
+
+pattern AddSoilZone(garden_id: String, label: String, ph: Float, texture: String, source: String) -> Float {
+  return db_insert("soil_zones", { garden_id: garden_id, label: label, ph: ph, texture: texture, source: source })
+}
+
+// ---- Event journal (append-only) ----
+pattern AppendEvent(garden_id: String, kind: String, payload: String, year: Int) -> Float {
+  return db_insert("events", { garden_id: garden_id, kind: kind, payload: payload, year: year })
+}
+
+pattern EventCount(garden_id: String) -> Int {
+  let rows = query("SELECT COUNT(*) AS n FROM events WHERE garden_id = ?", [garden_id])
+  return rows[0].n
+}
+
+// ---- Data ownership: export everything; delete only under a capability grant ----
+pattern ExportGarden(garden_id: String) -> String {
+  let g = query("SELECT id, owner_id, name, region, created_year FROM gardens WHERE id = ?", [garden_id])
+  let plants = ListPlants(garden_id)
+  let events = query("SELECT kind, payload, year FROM events WHERE garden_id = ? ORDER BY id", [garden_id])
+  return json_encode({ garden: g, plants: plants, events: events })
+}
+
+pattern IssueDeleteGrant() -> Capability {
+  return grant_issue("db:delete:plants", 300, "once")
+}
+
+pattern DeletePlants(garden_id: String, g: Grant) -> String {
+  return db_execute_with_grant(g, "DELETE FROM plants WHERE garden_id = ?", [garden_id])
+}
+
+// ============================ native tests ============================
+
+test "registry: add garden + plants, parameterized isolation" {
+  AddGarden("t_reg", "owner1", "Мой сад", "BY", 2026)
+  AddPlant("t_reg", "яблоня", "Антоновка", "сеянец", 2020, "шпиндель")
+  AddPlant("t_reg", "груша", "Любимица Клаппа", "айва", 2022, "пальметта")
+  assert_eq(CountPlants("t_reg"), 2)
+  assert_eq(CountPlants("t_other"), 0)
+}
+
+test "age-engine: auto-grows annually" {
+  assert_eq(PlantAge(2020, 2026), 6)
+  assert_eq(PlantAge(2020, 2027), 7)
+  assert_eq(PlantAge(2030, 2026), 0)
+}
+
+test "age-engine: nitrogen recalcs with age" {
+  assert_eq(NitrogenForPlant(2020, 2026), 180)
+  assert_eq(NitrogenForPlant(2020, 2027), 210)
+}
+
+test "annual rollover: totals + append-only journal" {
+  AddGarden("t_roll", "owner1", "Сад", "BY", 2026)
+  AddPlant("t_roll", "яблоня", "Антоновка", "сеянец", 2020, "free")
+  AddPlant("t_roll", "груша", "Лада", "айва", 2022, "free")
+  let before = EventCount("t_roll")
+  let payload = AnnualRollover("t_roll", 2026)
+  assert_contains(payload, "300")
+  assert_eq(EventCount("t_roll"), before + 1)
+}
+
+test "parameterized query resists SQL injection" {
+  AddGarden("t_inj", "owner1", "Сад", "BY", 2026)
+  AddPlant("t_inj", "яблоня", "Антоновка", "сеянец", 2020, "free")
+  assert_eq(CountPlants("t_inj' OR '1'='1"), 0)
+  assert_eq(CountPlants("t_inj"), 1)
+}
+
+test "data ownership: export round-trip" {
+  AddGarden("t_exp", "owner1", "Экспорт", "BY", 2026)
+  AddPlant("t_exp", "слива", "Венгерка", "алыча", 2021, "free")
+  let dump = ExportGarden("t_exp")
+  assert_contains(dump, "t_exp")
+  assert_contains(dump, "Венгерка")
+  assert_contains(dump, "garden_created")
+}
+
+test "irreversible delete requires a capability grant" {
+  AddGarden("t_del", "owner1", "Сад", "BY", 2026)
+  AddPlant("t_del", "яблоня", "Антоновка", "сеянец", 2020, "free")
+  let g = IssueDeleteGrant()
+  DeletePlants("t_del", g)
+  assert_eq(CountPlants("t_del"), 0)
+}

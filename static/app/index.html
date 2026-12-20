@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGROmind — мой сад</title>
+<meta name="description" content="Реестр сада: растения, возраст, подкормки. Данные хранятся на вашем устройстве.">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/static/logo.png">
+<link rel="apple-touch-icon" href="/static/logo.png">
+<meta name="theme-color" content="#1B5E20">
+<link rel="stylesheet" href="/app/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="AGROmind — на главную"><img src="/static/logo.png" width="150" height="45" alt="AGROmind"></a>
+    <span id="net" class="net" role="status" aria-live="polite">…</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <h1>Мой сад</h1>
+  <p class="lead">Все данные хранятся <strong>на вашем устройстве</strong>. Работает без интернета. Экспорт и удаление — в любой момент.</p>
+
+  <section class="card" aria-labelledby="add-h">
+    <h2 id="add-h">Добавить растение</h2>
+    <form id="add-form">
+      <div class="grid">
+        <label>Культура
+          <input name="species" required autocomplete="off" placeholder="яблоня">
+        </label>
+        <label>Сорт
+          <input name="variety" required autocomplete="off" placeholder="Антоновка">
+        </label>
+        <label>Подвой
+          <input name="rootstock" autocomplete="off" placeholder="сеянец">
+        </label>
+        <label>Год посадки
+          <input name="planted_year" type="number" required min="1900" max="2100" inputmode="numeric" placeholder="2020">
+        </label>
+        <label>Формировка
+          <select name="training">
+            <option value="free">Свободная</option>
+            <option value="spindle">Шпиндель</option>
+            <option value="palmette">Пальметта</option>
+            <option value="bush">Куст</option>
+            <option value="standard">Штамб</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn" type="submit">Добавить в сад</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="list-h">
+    <div class="row-between">
+      <h2 id="list-h">Растения <span id="count" class="count">0</span></h2>
+      <button id="rollover" class="btn btn-2" type="button">Пересчитать на <span id="year"></span> год</button>
+    </div>
+    <p id="summary" class="summary" role="status" aria-live="polite"></p>
+    <ul id="plants" class="plants"></ul>
+    <p id="empty" class="empty">Пока нет растений. Добавьте первое выше.</p>
+  </section>
+
+  <section class="card" aria-labelledby="card-h">
+    <h2 id="card-h">Помощник</h2>
+    <p class="muted">Готовая подсказка с калькулятором (работает без AI):</p>
+    <div id="assistant" class="assistant">Загрузка карточки…</div>
+  </section>
+
+  <section class="card" aria-labelledby="data-h">
+    <h2 id="data-h">Мои данные</h2>
+    <div class="actions">
+      <button id="export" class="btn btn-2" type="button">Экспорт JSON</button>
+      <button id="delete" class="btn btn-danger" type="button">Удалить все данные</button>
+    </div>
+    <p class="muted">Экспорт сохраняет полный сад и журнал событий файлом. Удаление необратимо — спросим подтверждение.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">AGROmind · Apache-2.0 · W01 · local-first</div></footer>
+<script src="/app/app.js"></script>
+</body>
+</html>

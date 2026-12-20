@@ -1,17 +1,25 @@
 # AGROmind reverse proxy (паттерн tega-platform / HUK).
-# mlog serve слушает :8080 (VM по умолчанию). Static раздаёт Caddy.
-# Production: за Cloudflare Tunnel на K8s владельца (HUK RUNBOOK); TLS — на прокси.
+# mlog serve слушает :8080 (VM по умолчанию). Static (logo/css) и PWA (/app/) раздаёт Caddy.
+#
+# Preview/dev: сайт на :8090. Production: за Cloudflare Tunnel на K8s владельца (HUK RUNBOOK),
+# TLS терминируется на edge; заменить :8090 на домен и включить tls.
 
-:80 {
+:8090 {
 	encode gzip
 
-	# Static: logo, css (из ./static)
-	handle /static/* {
+	# Static brand assets (handle_path strips the /static/ prefix before file_server)
+	handle_path /static/* {
 		root * ./static
 		file_server
 	}
 
-	# Built-in liveness (mlog serve) + все routes → mlog
+	# Local-first PWA (app shell, service worker, manifest)
+	handle_path /app/* {
+		root * ./static/app
+		file_server
+	}
+
+	# Everything else (marketing shell, /_auth/*, /api/*, built-in /health) -> mlog serve
 	handle {
 		reverse_proxy localhost:8080
 	}

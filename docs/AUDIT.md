@@ -18,7 +18,8 @@
 
 | Волна | Дата | Вердикт | Evidence | Findings |
 |---|---|---|---|---|
-| W00 | — | PENDING | — | — |
+| W00 | 2026-12-20 | GREEN | commit `f4cccab`; CI run 50631195224 success (secrets-scan + mlog check/audit/test); pin SHA256 сверен | — |
+| W01 (частично) | 2026-12-20 | GREEN-WITH-FINDINGS | `agents/garden.mlog` 7/7 + audit clean; `agents/consultant.mlog` 4/4; `main.mlog`/`site/shell.mlog` check OK / audit clean; живой `tests/serve/auth-probe.mjs` **15/15** (register/login/logout, CSRF, role-gate, no enumeration); PWA local-first + Caddy-превью проверены | LIM-SAUTH-1 in-memory user/session store (нужен `METALOGOS_HMAC_KEY` + персистентность) → W01-003; `db_insert` experimental tier; облачный CRUD tenant-binding не shipped (демо owner-gated, без ПДн) → W01-003; wizard участка → W01-005 |
 
 ## Формат вердикта
 - **GREEN:** все контракты доказаны, инварианты соблюдены, findings нет.

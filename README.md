@@ -23,16 +23,17 @@
 
 ```
 AGROmind/
-├── site/            # mlog serve: routes/pages (RU/BY/EN)
-├── agents/          # consultant: детерминированное ядро + (позже) learnable tier
+├── main.mlog        # server entry: session_auth + routes (импорт ./site/shell, ./agents/*)
+├── site/shell.mlog  # публичная оболочка RU/BY/EN (шаблоны + словари)
+├── agents/          # garden.mlog (домен W01) + consultant.mlog (карточки); learnable tier — W03
 ├── templates/       # HTML-шаблоны (по мере роста)
 ├── data/cards/      # карточки помощника (паттерн tega.plus): справка + калькулятор + запрос к ИИ
-├── static/          # logo, css (раздаёт reverse proxy)
-├── tests/           # нативные mlog test-блоки в site/agents; модели — JS/Python позже
+├── static/          # logo, css + app/ (local-first PWA: IndexedDB, service worker, manifest)
+├── tests/serve/   # живой auth-гейт G05 (MX-004-матрица); нативные mlog test — в agents/
 ├── docs/            # источник истины: концепция, план волн, архитектура, решения, аудит
 ├── infra/           # metalogos-pin.json
-├── deploy/          # Caddyfile (reverse proxy + static)
-└── .github/         # CI (mlog check/audit/test + secrets-scan), naryad-форма, PR-шаблон
+├── deploy/          # Caddyfile (reverse proxy + static + PWA)
+└── .github/         # CI (secrets-scan + mlog check/audit/test + serve-probe), naryad-форма, PR-шаблон
 ```
 
 ## Быстрый старт
@@ -69,6 +70,12 @@ mlog serve site/main.mlog   # :8080, built-in /health
 
 Переиспользуем паттерны: **tega-platform** (mlog-сайт + consultant + карточки + CI),
 **STAPEL** (волны/наряды/гейты, ModelRouter, session_auth), **HUK** (AGENTS.md, AUDIT, K8s-runbook),
+**ZAGRIBALKA** (процедура, пины, privacy default-deny).
+
+## Лицензия
+
+Apache-2.0 — см. [LICENSE](LICENSE).
+�лны/наряды/гейты, ModelRouter, session_auth), **HUK** (AGENTS.md, AUDIT, K8s-runbook),
 **ZAGRIBALKA** (процедура, пины, privacy default-deny).
 
 ## Лицензия

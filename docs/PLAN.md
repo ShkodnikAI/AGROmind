@@ -31,6 +31,29 @@
 | **G02** | `mlog check` всех `site/*.mlog`, `agents/*.mlog` — семантика OK |
 | **G03** | `mlog audit` всех `site/*.mlog`, `agents/*.mlog` — security clean |
 | **G04** | `mlog test` — нативные test-блоки зелёные |
+| **G05** | `serve-probe` — живой `mlog serve` + `tests/serve/auth-probe.mjs` (session_auth/CSRF/role-gate) |
+| **G06** | модели (JS/Python) — по мере появления (W02+) |
+
+**Мерж только когда все обязательные гейты зелёные на merge-коммите** (AGENTS.md §6).
+Wave-gate: следующая волна ждёт записи приёмки предыдущей ([AUDIT.md](AUDIT.md)).
+
+## Приёмочный сценарий MVP (W01–W03)
+
+«Регистрация → участок → растение → утренний обход в Viber → предупреждение о заморозках →
+карточка-запрос → схема обработки под guardrails → grant → задача календаря».
+На середине принудительно оборвать основной LLM — работа продолжается на детерминированном
+тире без потери контекста, Degraded-событие видно, бюджет показан, мерж только на зелёных гейтах.
+store in-memory (LIM-SAUTH-1, нужен HMAC_KEY + персистентность);
+`db_insert` experimental tier; tenant-binding облачного CRUD не shipped (демо-маршрут owner-gated, без реальных ПДн).
+
+## Гейты (обязательные проверки на merge-коммите)
+
+| Гейт | Проверка |
+|---|---|
+| **G01** | `secrets-scan` (gitleaks) — нет секретов/PII |
+| **G02** | `mlog check` всех `site/*.mlog`, `agents/*.mlog` — семантика OK |
+| **G03** | `mlog audit` всех `site/*.mlog`, `agents/*.mlog` — security clean |
+| **G04** | `mlog test` — нативные test-блоки зелёные |
 | **G05** | модели (JS/Python) — по мере появления (W02+) |
 
 **Мерж только когда все обязательные гейты зелёные на merge-коммите** (AGENTS.md §6).
