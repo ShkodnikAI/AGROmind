@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGROmind · Экраны дизайна</title>
+<style>
+  :root{
+    --bg:#eef3ea;--surface:#fff;--ink:#1c2a1e;--ink-soft:#54655a;--ink-faint:#8a9a8e;
+    --line:#dde7d9;--brand:#2f7d3a;--brand-strong:#22602c;--brand-soft:#e3f1e4;
+    --r:18px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PT Sans",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}body{margin:0;font-family:var(--font);color:var(--ink);
+    background:radial-gradient(1000px 500px at 15% -10%,#f7fbf3,var(--bg));padding:32px 20px;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  header img{width:52px;height:52px;border-radius:14px}
+  h1{font-size:24px;margin:0}
+  .sub{color:var(--ink-soft);margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+    box-shadow:0 1px 2px rgba(28,42,30,.06),0 8px 24px rgba(28,42,30,.08)}
+  .thumb{height:150px;background:linear-gradient(160deg,var(--brand-soft),#dfeadb);
+    display:flex;align-items:center;justify-content:center;font-size:56px}
+  .card .body{padding:14px 16px}
+  .card h2{font-size:17px;margin:0 0 4px}
+  .card p{font-size:13.5px;color:var(--ink-soft);margin:0}
+  .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--brand-strong);
+    background:var(--brand-soft);border-radius:999px;padding:3px 10px}
+  footer{margin-top:28px;font-size:12.5px;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../logo.png" alt="AGROmind">
+    <div><h1>Экраны дизайна</h1><p class="sub">Образцы интерфейса AGROmind · возраст-адаптивный, доступный</p></div>
+  </header>
+  <div class="grid">
+    <a class="card" href="plant-care.html">
+      <div class="thumb">🌳</div>
+      <div class="body">
+        <h2>Карточка растения</h2>
+        <p>Годовой план ухода под возраст + рекомендации по прогнозу на 10 дней + помощь семьи.</p>
+        <span class="tag">образец v0.1</span>
+      </div>
+    </a>
+  </div>
+  <footer>Дизайн-токены, цели нажатия ≥44pt, без ярлыков возраста. Следующие экраны: участок/wizard, утренний обход, treatment-planner.</footer>
+</div>
+</body>
+</html>

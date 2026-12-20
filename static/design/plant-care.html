@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AGROmind · Карточка растения — образец экрана</title>
+<style>
+  /* ===== Дизайн-токены (без hardcoded цветов/строк в разметке) ===== */
+  :root{
+    --bg:#eef3ea; --surface:#ffffff; --surface-2:#f4f8f1; --surface-3:#eaf2e4;
+    --ink:#1c2a1e; --ink-soft:#54655a; --ink-faint:#8a9a8e; --line:#dde7d9;
+    --brand:#2f7d3a; --brand-strong:#22602c; --brand-soft:#e3f1e4; --brand-ink:#ffffff;
+    --sun:#c97a12; --sun-soft:#fdf1dc;
+    --frost:#2b6cb0; --frost-soft:#e3eefb;
+    --rain:#3a7ca5; --rain-soft:#e4f0f7;
+    --ok:#2f7d3a; --ok-soft:#e3f1e4;
+    --warn:#b45309; --warn-soft:#fdeeda;
+    --danger:#b3261e; --danger-soft:#fbe7e5;
+    --r-sm:10px; --r-md:16px; --r-lg:22px; --r-pill:999px;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+    --shadow:0 1px 2px rgba(28,42,30,.06),0 8px 24px rgba(28,42,30,.08);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PT Sans",Arial,sans-serif;
+    --fs-hero:26px; --fs-title:19px; --fs-body:16px; --fs-sm:14px; --fs-xs:12.5px;
+    --tap:48px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--font); color:var(--ink); background:
+      radial-gradient(1200px 600px at 20% -10%, #f7fbf3 0%, var(--bg) 55%);
+    line-height:1.45; -webkit-font-smoothing:antialiased;
+    display:flex; justify-content:center; padding:var(--sp-6) var(--sp-4);
+  }
+  .stage{width:100%; max-width:430px}
+  .sample-note{
+    text-align:center; font-size:var(--fs-xs); color:var(--ink-faint);
+    margin:0 0 var(--sp-3); letter-spacing:.02em;
+  }
+  .phone{
+    background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--shadow);
+    overflow:hidden; border:1px solid var(--line);
+  }
+  /* ===== App bar ===== */
+  .appbar{
+    display:flex; align-items:center; gap:var(--sp-3);
+    padding:var(--sp-4) var(--sp-4) var(--sp-3);
+  }
+  .iconbtn{
+    width:var(--tap); height:var(--tap); border-radius:var(--r-pill);
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    display:inline-flex; align-items:center; justify-content:center; font-size:20px;
+    cursor:pointer; flex:0 0 auto;
+  }
+  .appbar h1{font-size:var(--fs-title); margin:0; flex:1; font-weight:700}
+  .avatar{width:var(--tap);height:var(--tap);border-radius:var(--r-pill);
+    background:var(--brand-soft); color:var(--brand-strong); display:flex;
+    align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:0 0 auto}
+  /* ===== Hero ===== */
+  .hero{padding:0 var(--sp-4) var(--sp-4)}
+  .hero-card{
+    position:relative; border-radius:var(--r-md); overflow:hidden;
+    background:linear-gradient(160deg,var(--brand-soft),var(--surface-3));
+    border:1px solid var(--line); padding:var(--sp-4);
+    display:flex; gap:var(--sp-4); align-items:center;
+  }
+  .tree{flex:0 0 96px; width:96px; height:96px}
+  .hero-meta{min-width:0}
+  .hero-meta .kicker{font-size:var(--fs-xs); color:var(--brand-strong); font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em}
+  .hero-meta h2{margin:2px 0 6px; font-size:var(--fs-hero); line-height:1.15}
+  .badges{display:flex; flex-wrap:wrap; gap:var(--sp-2)}
+  .badge{font-size:var(--fs-xs); padding:5px 10px; border-radius:var(--r-pill);
+    background:var(--surface); border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap}
+  .badge b{color:var(--ink)}
+  .badge.age{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+  .badge.age b{color:var(--brand-ink)}
+  /* ===== Tabs ===== */
+  .tabs{display:flex; gap:var(--sp-2); padding:0 var(--sp-4) var(--sp-3)}
+  .tab{flex:1; min-height:var(--tap); border-radius:var(--r-pill); border:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); font-size:var(--fs-sm); font-weight:600;
+    display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+  /* ===== Sections ===== */
+  section{padding:var(--sp-3) var(--sp-4) var(--sp-5)}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:var(--sp-3)}
+  .sec-head h3{margin:0; font-size:var(--fs-title)}
+  .sec-head .hint{font-size:var(--fs-xs); color:var(--ink-faint)}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:var(--sp-4); box-shadow:var(--shadow)}
+  /* month strip */
+  .months{display:flex; gap:6px; overflow-x:auto; padding-bottom:var(--sp-2); scrollbar-width:none}
+  .months::-webkit-scrollbar{display:none}
+  .month{flex:0 0 auto; min-width:46px; min-height:var(--tap); border-radius:var(--r-sm);
+    border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:var(--fs-xs); font-weight:600; cursor:pointer; padding:4px 6px}
+  .month .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);margin-top:4px;opacity:.55}
+  .month[aria-current="true"]{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+  .month[aria-current="true"] .dot{background:var(--brand-ink);opacity:.9}
+  /* timeline */
+  .timeline{list-style:none; margin:var(--sp-3) 0 0; padding:0}
+  .timeline li{display:flex; gap:var(--sp-3); padding:var(--sp-3) 0; border-top:1px solid var(--line)}
+  .timeline li:first-child{border-top:0}
+  .t-when{flex:0 0 62px; font-size:var(--fs-xs); color:var(--ink-faint); font-weight:700; padding-top:2px}
+  .t-body{flex:1; min-width:0}
+  .t-title{font-size:var(--fs-body); font-weight:600}
+  .t-sub{font-size:var(--fs-sm); color:var(--ink-soft); margin-top:2px}
+  .dose{display:inline-block; margin-top:6px; font-size:var(--fs-xs); font-weight:700;
+    background:var(--brand-soft); color:var(--brand-strong); border-radius:var(--r-pill); padding:3px 10px}
+  .t-ico{flex:0 0 34px; width:34px;height:34px;border-radius:var(--r-pill);
+    display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--surface-2)}
+  /* forecast */
+  .forecast{display:flex; gap:var(--sp-2); overflow-x:auto; padding-bottom:var(--sp-2); scrollbar-width:none}
+  .forecast::-webkit-scrollbar{display:none}
+  .day{flex:0 0 118px; border:1px solid var(--line); border-radius:var(--r-md);
+    background:var(--surface); padding:var(--sp-3); display:flex; flex-direction:column; gap:6px}
+  .day .d-date{font-size:var(--fs-xs); color:var(--ink-faint); font-weight:700}
+  .day .d-wx{font-size:26px; line-height:1}
+  .day .d-t{font-size:var(--fs-body); font-weight:700}
+  .day .d-act{font-size:var(--fs-xs); font-weight:600; border-radius:var(--r-sm); padding:6px 8px; line-height:1.3}
+  .act-water{background:var(--rain-soft); color:var(--rain)}
+  .act-skip{background:var(--surface-2); color:var(--ink-soft)}
+  .act-spray{background:var(--ok-soft); color:var(--ok)}
+  .act-frost{background:var(--frost-soft); color:var(--frost)}
+  .act-feed{background:var(--sun-soft); color:var(--sun)}
+  .legend{display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3)}
+  .legend span{font-size:var(--fs-xs); color:var(--ink-soft); display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  /* assist */
+  .assist .row{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-3) 0; border-top:1px solid var(--line)}
+  .assist .row:first-of-type{border-top:0}
+  .assist .r-ico{flex:0 0 38px;width:38px;height:38px;border-radius:var(--r-pill);
+    background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .assist .r-txt{flex:1;min-width:0}
+  .assist .r-title{font-size:var(--fs-body);font-weight:600}
+  .assist .r-sub{font-size:var(--fs-sm);color:var(--ink-soft)}
+  .switch{flex:0 0 auto; width:52px;height:30px;border-radius:var(--r-pill);border:1px solid var(--line);
+    background:var(--surface-2); position:relative; cursor:pointer}
+  .switch::after{content:""; position:absolute; top:3px; left:3px; width:22px;height:22px;
+    border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:left .15s}
+  .switch[aria-checked="true"]{background:var(--brand); border-color:var(--brand)}
+  .switch[aria-checked="true"]::after{left:25px}
+  .btn{min-height:var(--tap); border-radius:var(--r-pill); border:1px solid var(--brand);
+    background:var(--brand); color:var(--brand-ink); font-size:var(--fs-body); font-weight:700;
+    padding:0 var(--sp-5); cursor:pointer; width:100%}
+  .btn.ghost{background:var(--surface); color:var(--brand-strong)}
+  .assist-note{font-size:var(--fs-xs); color:var(--ink-faint); margin-top:var(--sp-3)}
+  /* bottom nav */
+  .nav{display:flex; border-top:1px solid var(--line); background:var(--surface)}
+  .nav a{flex:1; min-height:58px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:2px; font-size:var(--fs-xs); color:var(--ink-faint); text-decoration:none}
+  .nav a .n-ico{font-size:20px}
+  .nav a[aria-current="page"]{color:var(--brand-strong); font-weight:700}
+  .foot{padding:var(--sp-3) var(--sp-4) var(--sp-4); font-size:var(--fs-xs); color:var(--ink-faint); text-align:center}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="sample-note">Образец экрана · данные примерные · возраст-адаптивный интерфейс</p>
+  <div class="phone">
+
+    <div class="appbar">
+      <button class="iconbtn" aria-label="Назад">←</button>
+      <h1>Мой сад</h1>
+      <div class="avatar" aria-label="Профиль">М</div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-card">
+        <svg class="tree" viewBox="0 0 96 96" role="img" aria-label="Яблоня">
+          <ellipse cx="48" cy="88" rx="30" ry="6" fill="#cfe3c8"/>
+          <path d="M46 84 L46 56 Q46 48 42 42 M50 84 L50 56 Q50 48 55 40" stroke="#7a5a3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="48" cy="36" r="26" fill="#3f9149"/>
+          <circle cx="30" cy="44" r="17" fill="#4aa454"/>
+          <circle cx="66" cy="44" r="17" fill="#4aa454"/>
+          <circle cx="48" cy="24" r="16" fill="#57b262"/>
+          <circle cx="38" cy="38" r="4" fill="#d94f3d"/>
+          <circle cx="58" cy="32" r="4" fill="#d94f3d"/>
+          <circle cx="50" cy="48" r="4" fill="#d94f3d"/>
+          <circle cx="66" cy="46" r="3.4" fill="#d94f3d"/>
+        </svg>
+        <div class="hero-meta">
+          <div class="kicker">Яблоня</div>
+          <h2>Антоновка</h2>
+          <div class="badges">
+            <span class="badge age">Возраст <b>6 лет</b></span>
+            <span class="badge">Формировка <b>свободная</b></span>
+            <span class="badge">Подвой <b>54-118</b></span>
+            <span class="badge">Грунт <b>суглинок</b></span>
+            <span class="badge">Солнце <b>полное</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Разделы карточки">
+      <button class="tab" role="tab" aria-selected="true">Годовой план</button>
+      <button class="tab" role="tab" aria-selected="false">Прогноз 10 дн</button>
+      <button class="tab" role="tab" aria-selected="false">Журнал</button>
+    </div>
+
+    <!-- ===== Годовой план ухода (под возраст) ===== -->
+    <section aria-labelledby="plan-h">
+      <div class="sec-head">
+        <h3 id="plan-h">Годовой план ухода</h3>
+        <span class="hint">рассчитан под возраст 6 лет</span>
+      </div>
+      <div class="card">
+        <div class="months" role="list" aria-label="Месяцы">
+          <button class="month" role="listitem">Янв<span class="dot"></span></button>
+          <button class="month" role="listitem">Фев<span class="dot"></span></button>
+          <button class="month" role="listitem" aria-current="true">Мар<span class="dot"></span></button>
+          <button class="month" role="listitem">Апр<span class="dot"></span></button>
+          <button class="month" role="listitem">Май<span class="dot"></span></button>
+          <button class="month" role="listitem">Июн<span class="dot"></span></button>
+          <button class="month" role="listitem">Июл<span class="dot"></span></button>
+          <button class="month" role="listitem">Авг<span class="dot"></span></button>
+          <button class="month" role="listitem">Сен<span class="dot"></span></button>
+          <button class="month" role="listitem">Окт<span class="dot"></span></button>
+          <button class="month" role="listitem">Ноя<span class="dot"></span></button>
+          <button class="month" role="listitem">Дек<span class="dot"></span></button>
+        </div>
+        <ul class="timeline">
+          <li>
+            <div class="t-when">Март</div>
+            <div class="t-ico" aria-hidden="true">🌱</div>
+            <div class="t-body">
+              <div class="t-title">Весенняя подкормка азотом</div>
+              <div class="t-sub">до распускания почек · суглинок · свободная формировка</div>
+              <span class="dose">N 60 г под дерево</span>
+            </div>
+          </li>
+          <li>
+            <div class="t-when">Март</div>
+            <div class="t-ico" aria-hidden="true">✂️</div>
+            <div class="t-body">
+              <div class="t-title">Санитарная обрезка</div>
+              <div class="t-sub">до сокодвижения · сухие/загущающие ветви</div>
+            </div>
+          </li>
+          <li>
+            <div class="t-when">Апрель</div>
+            <div class="t-ico" aria-hidden="true">🛡️</div>
+            <div class="t-body">
+              <div class="t-title">Обработка от парши</div>
+              <div class="t-sub">фаза «розовый бутон» · окно по погоде · FRAC-ротация</div>
+            </div>
+          </li>
+          <li>
+            <div class="t-when">Май</div>
+            <div class="t-ico" aria-hidden="true">💧</div>
+            <div class="t-body">
+              <div class="t-title">Полив после цветения</div>
+              <div class="t-sub">по прогнозу · 2–3 ведра под дерево</div>
+            </div>
+          </li>
+          <li>
+            <div class="t-when">Октябрь</div>
+            <div class="t-ico" aria-hidden="true">🍂</div>
+            <div class="t-body">
+              <div class="t-title">Осенняя подкормка P–K</div>
+              <div class="t-sub">без азота · влагозарядковый полив · уборка листвы</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Прогноз на 10 дней → действия ===== -->
+    <section aria-labelledby="fc-h">
+      <div class="sec-head">
+        <h3 id="fc-h">Прогноз на 10 дней</h3>
+        <span class="hint">действия под растение и грунт</span>
+      </div>
+      <div class="forecast" role="list" aria-label="Прогноз по дням">
+        <div class="day" role="listitem"><span class="d-date">Пн 21</span><span class="d-wx">☀️</span><span class="d-t">+14°</span><span class="d-act act-water">Полить · нет дождя 5 дн</span></div>
+        <div class="day" role="listitem"><span class="d-date">Вт 22</span><span class="d-wx">⛅</span><span class="d-t">+12°</span><span class="d-act act-spray">Окно обработки от парши</span></div>
+        <div class="day" role="listitem"><span class="d-date">Ср 23</span><span class="d-wx">🌧️</span><span class="d-t">+9°</span><span class="d-act act-skip">Отложить полив · дождь</span></div>
+        <div class="day" role="listitem"><span class="d-date">Чт 24</span><span class="d-wx">🌧️</span><span class="d-t">+8°</span><span class="d-act act-skip">Не обрабатывать · дождь</span></div>
+        <div class="day" role="listitem"><span class="d-date">Пт 25</span><span class="d-wx">⛅</span><span class="d-t">+11°</span><span class="d-act act-spray">Окно обработки · запас</span></div>
+        <div class="day" role="listitem"><span class="d-date">Сб 26</span><span class="d-wx">🌙</span><span class="d-t">+1°</span><span class="d-act act-frost">Укрыть · заморозок ночью</span></div>
+        <div class="day" role="listitem"><span class="d-date">Вс 27</span><span class="d-wx">☀️</span><span class="d-t">+13°</span><span class="d-act act-water">Проверить укрытие</span></div>
+        <div class="day" role="listitem"><span class="d-date">Пн 28</span><span class="d-wx">☀️</span><span class="d-t">+16°</span><span class="d-act act-water">Полить</span></div>
+        <div class="day" role="listitem"><span class="d-date">Вт 29</span><span class="d-wx">⛅</span><span class="d-t">+15°</span><span class="d-act act-feed">Подкормка N 60 г</span></div>
+        <div class="day" role="listitem"><span class="d-date">Ср 30</span><span class="d-wx">🌧️</span><span class="d-t">+10°</span><span class="d-act act-skip">Отложить полив · дождь</span></div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--rain)"></i>полив</span>
+        <span><i style="background:var(--ok)"></i>обработка</span>
+        <span><i style="background:var(--frost)"></i>заморозок</span>
+        <span><i style="background:var(--sun)"></i>подкормка</span>
+        <span><i style="background:var(--ink-faint)"></i>отложить</span>
+      </div>
+    </section>
+
+    <!-- ===== Возраст-адаптивная помощь (без ярлыков) ===== -->
+    <section aria-labelledby="assist-h">
+      <div class="sec-head">
+        <h3 id="assist-h">Помощник рядом</h3>
+        <span class="hint">подстроено под вас</span>
+      </div>
+      <div class="card assist">
+        <div class="row">
+          <div class="r-ico" aria-hidden="true">🔔</div>
+          <div class="r-txt"><div class="r-title">Напоминания</div><div class="r-sub">утренний обход и повторные подсказки</div></div>
+          <button class="switch" role="switch" aria-checked="true" aria-label="Напоминания"></button>
+        </div>
+        <div class="row">
+          <div class="r-ico" aria-hidden="true">🔍</div>
+          <div class="r-txt"><div class="r-title">Крупный текст</div><div class="r-sub">больше шрифт и цели нажатия</div></div>
+          <button class="switch" role="switch" aria-checked="true" aria-label="Крупный текст"></button>
+        </div>
+        <div class="row">
+          <div class="r-ico" aria-hidden="true">👨‍👩‍👧</div>
+          <div class="r-txt"><div class="r-title">Помощь семьи</div><div class="r-sub">близкие смогут помогать и видеть сад</div></div>
+          <button class="switch" role="switch" aria-checked="false" aria-label="Помощь семьи"></button>
+        </div>
+        <div class="row">
+          <button class="btn ghost">Подключить близких</button>
+        </div>
+        <p class="assist-note">Настройки подобраны тихо и приватно. Их можно изменить в любой момент — без ярлыков.</p>
+      </div>
+    </section>
+
+    <div class="nav" role="navigation" aria-label="Основная навигация">
+      <a href="#" aria-current="page"><span class="n-ico">🌳</span>Сад</a>
+      <a href="#"><span class="n-ico">📅</span>Календарь</a>
+      <a href="#"><span class="n-ico">💬</span>Помощник</a>
+      <a href="#"><span class="n-ico">👨‍👩‍👧</span>Семья</a>
+      <a href="#"><span class="n-ico">👤</span>Я</a>
+    </div>
+    <div class="foot">AGROmind · цифровой двойник участка · образец дизайна v0.1</div>
+  </div>
+</div>
+</body>
+</html>

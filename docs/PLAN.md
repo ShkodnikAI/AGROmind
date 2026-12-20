@@ -11,9 +11,9 @@
 |---|---|---|
 | **W00** | Скелет repo: документы, процесс, пин mlog, гейты, валидированное mlog-ядро | DONE |
 | **W01** | Auth-поверхность (session_auth MX-004) + реестр садов/растений + age-engine + **local-first PWA** (модель приватности B) | DONE |
-| **W02** | Двойник участка — среда и знания: таблицы доз + calendar/cron + карточки + soils + insolation + wizard участка + articles | IN_PROGRESS (1/6) |
+| **W02** | Двойник участка — среда и знания: таблицы доз + calendar/cron + карточки + soils + insolation + wizard участка + articles + **годовой план ухода (под возраст)** + **возраст-адаптивная персонализация** | IN_PROGRESS (1/8) |
 | **W03** | Защита растений и AI-агент: protection + реестр препаратов + treatment-planner (guardrails + LLM-tier) + inventory-pro + обрезка T1 + advisor-лестница + резистентность | PENDING (наряды #12–#19) |
-| **W04** | Проактивный помощник и каналы: погода/алерты + утренний обход + Viber-бот + family grants + voice + адаптеры каналов | PENDING |
+| **W04** | Проактивный помощник и каналы: погода/алерты + утренний обход + **прогноз на 10 дней → действия (растение+грунт, W04-008)** + Viber-бот + family grants + voice + адаптеры каналов | PENDING |
 | **W05** | Закупки, автополив, рынок: procurement-симуляция сезона + market BY + irrigation wizard/T1/T2 | PENDING |
 | **W06** | Платформа и showcase: реестр модулей + контракт + Niwaki Harmony + MCP + app-D (TW↔VM parity) + hosted demo | PENDING |
 | **C** | Infra: hosted multi-tenant (HUK proxy-шард на пользователя, identity вне mlog, TLS, persistent store, K8s). S5-домен готов | PENDING |
@@ -50,6 +50,8 @@
 | W02-004 | Soils: SoilGrids REST (pH/SOC/текстура) + ручные зоны; координаты → внешний сервис под clearance (PII_EGRESS gate) | G02,G03,G05 | PENDING (#9) |
 | W02-005 | Insolation: ShadeMap embed → SunCalc+MapLibre (клиент); wizard участка (полигон/ориентация/строения) | G01,G06 | PENDING (#10) |
 | W02-006 | Articles corpus: структура экспертных статей (byline, источник, версия), seed-корпус | G01 | PENDING (#11) |
+| W02-007 | **Годовой план ухода на растение (под возраст):** персональный календарь на 12 мес из возраста/формировки/грунта/инсоляции; пересчёт при росте возраста | G02,G03,G04 | PENDING (#20) |
+| W02-008 | **Возраст-адаптивная персонализация (тихая):** узнать возраст → подобрать функционал (напоминания → помощь семьи), без ярлыков; возраст приватен | G02,G03,G04 | PENDING (#21) |
 
 ## Наряды W03 (защита + AI-агент) — PENDING, опубликованы
 
