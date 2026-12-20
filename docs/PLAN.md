@@ -12,7 +12,7 @@
 | **W00** | Скелет repo: документы, процесс, пин mlog, гейты, валидированное mlog-ядро | DONE |
 | **W01** | Auth-поверхность (session_auth MX-004) + реестр садов/растений + age-engine + **local-first PWA** (модель приватности B) | DONE |
 | **W02** | Двойник участка — среда и знания: таблицы доз + calendar/cron + карточки + soils + insolation + wizard участка + articles | IN_PROGRESS (1/6) |
-| **W03** | Защита растений и AI-агент: protection + реестр препаратов + treatment-planner (guardrails + LLM-tier) + inventory-pro + обрезка T1 + advisor-лестница + резистентность | PENDING (наряды опубликованы) |
+| **W03** | Защита растений и AI-агент: protection + реестр препаратов + treatment-planner (guardrails + LLM-tier) + inventory-pro + обрезка T1 + advisor-лестница + резистентность | PENDING (наряды #12–#19) |
 | **W04** | Проактивный помощник и каналы: погода/алерты + утренний обход + Viber-бот + family grants + voice + адаптеры каналов | PENDING |
 | **W05** | Закупки, автополив, рынок: procurement-симуляция сезона + market BY + irrigation wizard/T1/T2 | PENDING |
 | **W06** | Платформа и showcase: реестр модулей + контракт + Niwaki Harmony + MCP + app-D (TW↔VM parity) + hosted demo | PENDING |
@@ -53,9 +53,10 @@
 
 ## Наряды W03 (защита + AI-агент) — PENDING, опубликованы
 
-W03-001 protection · W03-002 реестр препаратов · W03-003 guardrails · W03-004 LLM-tier ·
-W03-005 inventory-pro · W03-006 обрезка T1 · W03-007 advisor-лестница · W03-008 резистентность.
+W03-001 protection (#12) · W03-002 реестр препаратов (#13) · W03-003 guardrails (#14) · W03-004 LLM-tier (#15) ·
+W03-005 inventory-pro (#16) · W03-006 обрезка T1 (#17) · W03-007 advisor-лестница (#18) · W03-008 резистентность (#19).
 Acceptance/зависимости — [ROADMAP.md](ROADMAP.md#w03--защита-растений-и-ai-агент-pending).
+Исполнение — после wave-gate W02 (Step 0).
 
 ## Гейты (обязательные проверки на merge-коммите)
 
