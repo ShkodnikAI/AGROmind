@@ -38,3 +38,33 @@
 - LIM-SAUTH-2 bootstrap: первый-пользователь-админ или operator-minted invite?
 - LIM-SAUTH-3 TLS: production за Caddy/Cloudflare Tunnel (HUK) — подтвердить.
 - `METALOGOS_REDACT_KEY` / `METALOGOS_HMAC_KEY` — env владельца (не в repo).
+
+## ДОПОЛНЕНИЕ 20.12.2026 — вариант A ЗАБЛОКИРОВАН платформой 0.42.0 (проверено прогоном)
+
+Владелец выбрал A + open-registration. При реализации вскрыты два жёстких платформенных факта:
+
+1. **Hash opaque — персистентный credential-store невозможен.** `to_string(hash_password(pw))` = `"[Hash]"`
+   (маркер, не PHC). `kv_set/kv_get` и `db_insert/query` сериализуют Hash в строку `"[Hash]"`, тип теряется.
+   `verify_password`/`authenticate` требуют живой `Hash` и отвергают String («expected Hash, got String»).
+   String→Hash парсера в 590 builtins нет. Собственный слой «сохранил хеш при регистрации → проверил при логине»
+   в 0.42.0 не реализуем: хеш нельзя ни сохранить, ни восстановить. Built-in session_auth работает потому,
+   что хранит argon2id PHC внутри Rust (не экспонируется как mlog-значение).
+2. **Identity built-in session_auth недоступна route-коду by design.** Зонд `session_get(sid_from_cookie, "username"/"user_id"/"roles"/…)`
+   → taint проводится из untrusted cookie в результат → `[HTML_INJECTION]` untrusted-egress даже на булевых
+   presence-флагах; `if` по cookie → `[UNTRUSTED_DECISION]`. Санкционированный `redact(hash_keyed)` меняет ключ
+   (не совпадёт с реальным session id built-in). Свободного `user`/identity-builtin нет. Платформа намеренно
+   даёт route только role-gate, не identity.
+
+**Вывод:** server-side tenant-binding (вариант A) в mlog 0.42.0 **не реализуем** экспонированной поверхностью.
+Это платформенная граница, не дефект AGROmind. S5-изоляция домена (9/9 тестов) готова и будет использована,
+когда identity появится (вариант C или будущая версия mlog с identity-accessor + persistent-store rung).
+
+### Пересмотренные осуществимые пути
+| Вариант | Осуществимость в 0.42.0 | Суть |
+|---|---|---|
+| **B (рекомендую на W01)** | ✅ уже работает | Local-first PWA: данные на устройстве (IndexedDB), экспорт/удаление. Исполняет исходное требование владельца «все данные у пользователя». Облачного multi-tenant нет — нечего изолировать на сервере. |
+| **C (production multi-tenant)** | ✅ инфраструктурно | Шард на пользователя на прокси (HUK): отдельный mlog serve / SQLite на юзера, identity через TLS client-cert / proxy-header ВНЕ mlog. mlog-route не нуждается в identity — шард и есть identity. S5-домен готов. |
+| **A (свой auth-слой)** | ❌ заблокирован | Hash opaque + нет identity-accessor. Ждёт persistent-store rung + identity-accessor в mlog (owner/platform decision). |
+
+**Рекомендация:** W01 = **B** (local-first, уже доставлено, исполняет «данные у пользователя»);
+production hosted multi-tenant = **C** (HUK-шард, отдельная infra-волна). A — отложить до платформенного rung.
