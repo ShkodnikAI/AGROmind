@@ -1,0 +1,65 @@
+name: Наряд
+description: Work order — пишет и публикует Auditor (AGENTS.md §0). Agent исполняет опубликованные наряды.
+title: "[W00-000] "
+labels: ["naryad"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Наряд пишет и публикует **Auditor**. Scope и acceptance criteria здесь выигрывают у карточки `docs/PLAN.md` при расхождении.
+        Agent не создаёт и не правит наряды; follow-ups — в отчёт под `Unresolved`.
+  - type: input
+    id: wave
+    attributes:
+      label: Волна
+      placeholder: "W00 / W01 / W02 / W03 / W04"
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Цель (атомарная)
+      description: Одна проверяемая цель наряда.
+    validations:
+      required: true
+  - type: textarea
+    id: step0
+    attributes:
+      label: Step 0 — условия старта
+      description: Зависимости смержены на main; wave-gate предыдущей волны записан (docs/AUDIT.md).
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Что именно делается; файлы/модули; что НЕ делается.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria (тестируемые)
+      description: Конкретные проверки/тесты/факты, доказывающие готово. Гейты G01–G04.
+    validations:
+      required: true
+  - type: checkboxes
+    id: owner_decision
+    attributes:
+      label: Owner decision
+      description: Отметить, если наряд требует решения владельца (необратимое, ADR/AGENTS §2/§5, видимость данных, платный сервис, юр. текст). Не стартует, пока решение не записано здесь.
+      options:
+        - label: Требует решения владельца (записать решение в этом issue перед стартом)
+  - type: dropdown
+    id: contour
+    attributes:
+      label: Контур (ворота качества)
+      options:
+        - приватность/доступ
+        - обработки/AI (safety-policy)
+        - право/регуляторика
+        - калькуляторы/правила
+        - процесс/доки
+        - infra/CI
+    validations:
+      required: true

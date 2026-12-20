@@ -1,0 +1,170 @@
+// AGROmind: public site + assistant shell (RU / BY / EN).
+// Run:  mlog serve site/main.mlog
+// Static files (/static/*: logo, css) are served by the reverse proxy (deploy/Caddyfile).
+//
+// Conventions (mirrors tega-platform):
+//  - render() always escapes; template_render() {{ }} for text, {{{ }}} for trusted fragments only.
+//  - A route returns an Html value directly (`return HomePage(...)`).
+//  - Texts live in Dict* patterns, one per language; adding a key means adding it to all three.
+//  - Phase 0 (W00): skeleton shell only. Assistant cards / garden / calendar land in later waves.
+
+pattern DictRu(_x: String) -> Map {
+  return {
+  brand: "AGROmind",
+  slogan: "Интерактивный помощник садовода",
+  wip: "Скелет проекта (фаза 0) — разделы наполняются по волнам",
+  title_home: "Главная",
+  h1: "Ваш сад — под присмотром помощника",
+  lead: "Вовремя подскажет, предупредит о граде и заморозках, напомнит о поливе и агроприёмах, посоветует, как спроектировать автополив.",
+  desc: "AGROmind — цифровой двойник участка и проактивный помощник садовода на Metalogos.",
+  nav_aria: "Основное меню",
+  lang_aria: "Язык сайта",
+  nav_assistant: "Помощник",
+  nav_garden: "Сад",
+  nav_calendar: "Календарь",
+  nav_ref: "Справочник",
+  nav_family: "Семья",
+  cta: "Открыть помощника",
+  soon: "Скоро",
+  legal: "AGROmind · Apache-2.0 · фаза 0"
+  }
+}
+
+pattern DictBe(_x: String) -> Map {
+  return {
+  brand: "AGROmind",
+  slogan: "Інтэрактыўны памочнік садоўніка",
+  wip: "Шкілет праекта (фаза 0) — раздзелы напаўняюцца па хвалях",
+  title_home: "Галоўная",
+  h1: "Ваш сад — пад прыглядам памочніка",
+  lead: "Своечасова падкажа, папярэдзіць пра град і замаразкі, нагадае пра паліў і аграпрыёмы.",
+  desc: "AGROmind — лічбавы двайнік участка і праактыўны памочнік садоўніка на Metalogos.",
+  nav_aria: "Асноўнае меню",
+  lang_aria: "Мова сайта",
+  nav_assistant: "Памочнік",
+  nav_garden: "Сад",
+  nav_calendar: "Каляндар",
+  nav_ref: "Даведнік",
+  nav_family: "Сям'я",
+  cta: "Адкрыць памочніка",
+  soon: "Хутка",
+  legal: "AGROmind · Apache-2.0 · фаза 0"
+  }
+}
+
+pattern DictEn(_x: String) -> Map {
+  return {
+  brand: "AGROmind",
+  slogan: "An interactive gardener's assistant",
+  wip: "Project skeleton (phase 0) — sections fill in by waves",
+  title_home: "Home",
+  h1: "Your garden, watched over by an assistant",
+  lead: "Warns about hail and frost in time, reminds about watering and agro-tasks, advises on irrigation design.",
+  desc: "AGROmind — a digital twin of your plot and a proactive gardener's assistant on Metalogos.",
+  nav_aria: "Main menu",
+  lang_aria: "Site language",
+  nav_assistant: "Assistant",
+  nav_garden: "Garden",
+  nav_calendar: "Calendar",
+  nav_ref: "Reference",
+  nav_family: "Family",
+  cta: "Open assistant",
+  soon: "Soon",
+  legal: "AGROmind · Apache-2.0 · phase 0"
+  }
+}
+
+pattern Dict(lang: String) -> Map {
+  if lang == "be" { return DictBe("") }
+  if lang == "en" { return DictEn("") }
+  return DictRu("")
+}
+
+pattern Prefix(lang: String) -> String {
+  if lang == "be" { return "/be" }
+  if lang == "en" { return "/en" }
+  return ""
+}
+
+pattern Href(lang: String, slug: String) -> String {
+  if slug == "/" {
+    if lang == "ru" { return "/" }
+    return "/" + lang + "/"
+  }
+  return Prefix(lang) + slug
+}
+
+pattern HeadTpl(_x: String) -> String {
+  return "<!doctype html>
+<html lang=\"{{ lang }}\">
+<head>
+<meta charset=\"utf-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+<title>{{ title }} — {{ t.brand }}</title>
+<meta name=\"description\" content=\"{{ t.desc }}\">
+<link rel=\"icon\" type=\"image/png\" href=\"/static/logo.png\">
+<link rel=\"stylesheet\" href=\"/static/site.css?v=1\">
+</head>
+<body class=\"pg-{{ page }}\">
+<div class=\"wip\" role=\"status\">{{ t.wip }}</div>
+<header class=\"top\"><div class=\"wrap\">
+<a class=\"brand\" href=\"{{ home }}\" aria-label=\"{{ t.brand }}\"><img src=\"/static/logo.png\" width=\"160\" height=\"48\" alt=\"{{ t.brand }} — {{ t.slogan }}\"></a>
+<nav aria-label=\"{{ t.nav_aria }}\">
+<a href=\"{{ p }}/assistant\">{{ t.nav_assistant }}</a>
+<a href=\"{{ p }}/garden\">{{ t.nav_garden }}</a>
+<a href=\"{{ p }}/calendar\">{{ t.nav_calendar }}</a>
+<a href=\"{{ p }}/reference\">{{ t.nav_ref }}</a>
+<a href=\"{{ p }}/family\">{{ t.nav_family }}</a>
+</nav>
+<div class=\"lang\" role=\"group\" aria-label=\"{{ t.lang_aria }}\">
+<a href=\"{{ h_ru }}\" lang=\"ru\" hreflang=\"ru\" {{#if is_ru}}aria-current=\"true\"{{/if}}>RU</a>
+<a href=\"{{ h_be }}\" lang=\"be\" hreflang=\"be\" {{#if is_be}}aria-current=\"true\"{{/if}}>BY</a>
+<a href=\"{{ h_en }}\" lang=\"en\" hreflang=\"en\" {{#if is_en}}aria-current=\"true\"{{/if}}>EN</a>
+</div>
+</div></header>
+<main{{#if inner}} class=\"page\"{{/if}}>
+"
+}
+
+pattern FootTpl(_x: String) -> String {
+  return "
+</main>
+<footer><div class=\"wrap\">
+<div>{{ t.legal }}</div>
+<div>{{ t.slogan }}</div>
+</div></footer>
+</body>
+</html>"
+}
+
+pattern HomeTpl(_x: String) -> String {
+  return "<section class=\"hero\"><div class=\"wrap\">
+<p class=\"slogan\">{{ t.slogan }}</p>
+<h1>{{ t.h1 }}</h1>
+<p class=\"lead\">{{ t.lead }}</p>
+<div class=\"actions\"><a class=\"btn\" href=\"{{ p }}/assistant\">{{ t.cta }}</a></div>
+</div></section>"
+}
+
+pattern Shell(lang: String, slug: String, page: String, title: String, inner: Bool, body: String) -> Html {
+  return template_render(HeadTpl("") + body + FootTpl(""), {
+    t: Dict(lang), lang: lang, title: title, page: page, inner: inner, p: Prefix(lang),
+    home: Href(lang, "/"), self: Href(lang, slug),
+    h_ru: Href("ru", slug), h_be: Href("be", slug), h_en: Href("en", slug),
+    is_ru: lang == "ru", is_be: lang == "be", is_en: lang == "en"
+  })
+}
+
+pattern HomePage(lang: String) -> Html {
+  let d = Dict(lang)
+  return Shell(lang, "/", "home", d.title_home, false, HomeTpl(""))
+}
+
+server {
+  port: 8080
+  middleware: [security_headers, rate_limit]
+
+  route "/" method=GET { return HomePage("ru") }
+  route "/be/" method=GET { return HomePage("be") }
+  route "/en/" method=GET { return HomePage("en") }
+}

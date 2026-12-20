@@ -1,0 +1,51 @@
+/* AGROmind — доступный CSS для аудитории в возрасте: крупный шрифт, высокий контраст, большие кнопки.
+   Палитра наследие v4.0 (WCAG AA/AAA). Без внешних шрифтов/трекеров. */
+:root {
+  --primary: #1B5E20;      /* 12.6:1 на белом — AAA */
+  --primary-light: #2E7D32;
+  --danger: #B71C1C;
+  --warning: #E65100;
+  --text: #212121;
+  --text-2: #424242;
+  --bg: #FAFAFA;
+  --card: #FFFFFF;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }              /* крупный базовый шрифт */
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.wip { background: var(--warning); color: #fff; text-align: center; padding: 8px 16px; font-size: 0.95rem; }
+header.top { background: var(--card); border-bottom: 2px solid var(--primary); }
+header.top .wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.brand img { height: 48px; width: auto; }
+nav { display: flex; gap: 8px; flex-wrap: wrap; }
+nav a {
+  color: var(--primary); text-decoration: none; font-weight: 600;
+  padding: 12px 16px; border-radius: 10px; min-height: 48px; display: inline-flex; align-items: center;
+}
+nav a:hover, nav a:focus { background: #E8F5E9; outline: 3px solid var(--primary-light); }
+.lang { margin-left: auto; display: flex; gap: 4px; }
+.lang a { padding: 10px 12px; border-radius: 8px; color: var(--text-2); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.lang a[aria-current="true"] { background: var(--primary); color: #fff; font-weight: 700; }
+main { padding: 32px 0; }
+.hero .slogan { color: var(--primary-light); font-weight: 700; font-size: 1.1rem; margin: 0 0 8px; }
+.hero h1 { font-size: 2.2rem; line-height: 1.25; margin: 0 0 16px; color: var(--primary); }
+.hero .lead { font-size: 1.25rem; color: var(--text-2); max-width: 720px; }
+.actions { margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem;
+  padding: 18px 32px; border-radius: 14px; min-height: 56px;   /* большая цель нажатия */
+}
+.btn:hover, .btn:focus { background: var(--primary-light); outline: 3px solid var(--text); }
+footer { background: var(--card); border-top: 2px solid var(--primary); padding: 24px 0; margin-top: 48px; color: var(--text-2); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  html { font-size: 17px; }
+  .hero h1 { font-size: 1.7rem; }
+  .lang { margin-left: 0; }
+}

@@ -1,0 +1,62 @@
+// AGROmind consultant — deterministic core (phase 0 / W00).
+//
+// Authority principle (owner-confirmed): regulation / product label > LLM.
+// The LLM tier (learnable patterns) lands in W03 under taint + grants;
+// phase 0 is the deterministic floor of the Degraded ladder: calculators,
+// card library, seasonal rules. It always works, even with no AI available.
+//
+// Run tests:  mlog test agents/consultant.mlog
+
+// Age-based spring nitrogen baseline (grams N per year of age).
+// Simplified placeholder; real dose tables seed into typed memory in W02
+// (age-engine + soil_zone + species/cultivar). Pure and parity-testable.
+pattern SpringNitrogenGrams(age: Int) -> Int {
+  if age < 1 { return 0 }
+  if age > 12 { return 360 }
+  return age * 30
+}
+
+// Assistant card library (tega.plus pattern: short reference + calculator +
+// a ready AI query bound to the user's garden). Each card has a deterministic
+// fallback so it works on every tier of the Degraded ladder.
+pattern CardById(id: String) -> Map {
+  if id == "spring-nitrogen" {
+    return {
+      id: "spring-nitrogen",
+      title: "Сколько азота весной?",
+      kind: "calculator",
+      query: "Сколько азота на мою яблоню весной?",
+      fallback: "deterministic"
+    }
+  }
+  if id == "frost-warning" {
+    return {
+      id: "frost-warning",
+      title: "Заморозки этой ночью?",
+      kind: "warning",
+      query: "Будут ли заморозки и что укрыть?",
+      fallback: "deterministic"
+    }
+  }
+  return { id: "unknown", title: "Карточка не найдена", kind: "error", query: "", fallback: "deterministic" }
+}
+
+test "nitrogen scales with age" {
+  assert_eq(SpringNitrogenGrams(1), 30)
+  assert_eq(SpringNitrogenGrams(6), 180)
+}
+
+test "nitrogen floors at zero and caps at mature" {
+  assert_eq(SpringNitrogenGrams(0), 0)
+  assert_eq(SpringNitrogenGrams(20), 360)
+}
+
+test "card lookup returns calculator kind" {
+  let c = CardById("spring-nitrogen")
+  assert_eq(c.kind, "calculator")
+}
+
+test "unknown card is loud, not silent" {
+  let c = CardById("nope")
+  assert_eq(c.kind, "error")
+}

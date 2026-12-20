@@ -1,0 +1,31 @@
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+google-services.json
+secrets/
+
+# Metalogos host territory / artifacts
+.metalogos/
+*.mbc
+.tools/
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local data (user gardens never in repo)
+data/local/
+*.sqlite
+*.sqlite3
+memory.db
