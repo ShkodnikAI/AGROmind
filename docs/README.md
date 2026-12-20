@@ -3,7 +3,8 @@
 | Документ | Что держит |
 |---|---|
 | [01-concept.md](01-concept.md) | Концепция v1.3: платформа, архитектура, модули, аудитория, каналы, guardrails, фазы (ADDENDUM §11–13) |
-| [PLAN.md](PLAN.md) | Волны W00–W04, наряды, гейты, статусы |
+| [ROADMAP.md](ROADMAP.md) | **Подробный мастер-план**: волны W00–W06 + infra C + research R, карточки нарядов (acceptance, зависимости, owner-decisions), маппинг модулей |
+| [PLAN.md](PLAN.md) | Живой трекер: волны, наряды W00–W03, гейты, статусы |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Архитектура: канал-агностичное ядро, лестница деградации, данные, шардинг |
 | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | Журнал решений владельца (раунды 1–4) + открытые вопросы |
 | [AUDIT.md](AUDIT.md) | Как верифицируется работа: delivered ≠ accepted, wave-gate записи |

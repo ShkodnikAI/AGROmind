@@ -22,6 +22,8 @@
 | W01 (закрыта) | 2026-12-20 | GREEN-WITH-FINDINGS (принята, решение B) | `agents/garden.mlog` **9/9** (вкл. 2 S5-изоляции) + audit clean; `agents/consultant.mlog` 4/4; `main.mlog`/`site/shell.mlog` check OK / audit clean; живой `tests/serve/auth-probe.mjs` **15/15**; PWA local-first + Caddy-превью проверены; CI зелёный (3 джоба) | Облачный tenant-binding заблокирован платформой 0.42.0 (Hash opaque, нет identity-accessor) → волна **C**; решение владельца **B (local-first)** закрывает W01; wizard участка → W02; `db_insert` experimental |
 | W02 (в работе) | 2026-12-20 | IN_PROGRESS | наряды W02-001…006 опубликованы (#6–#11); **W02-001 доставлен**: `agents/garden.mlog` **13/13** (data-driven DoseFor: культура×возраст×формировка×грунт, age-bands, fallback, drift-check JSON↔литерал), audit clean; `data/norms/nitrogen.json` (источник+версия+дата) + PWA на таблице доз | нормы — курируемый baseline, требует верификации экспертом + сверки с Госкаталогом/этикеткой перед production (authority); W02-002…006 впереди |
 
+**Планирование (2026-12-20):** опубликован подробный мастер-план [ROADMAP.md](ROADMAP.md) — волны W00–W06 + infra-трек C + research R, acceptance-критерии и зависимости по каждому наряду, маппинг модулей концепции. Наряды следующей волны **W03** (защита растений + AI-агент, W03-001…008) опубликованы Auditor'ом как issues; исполнение — после wave-gate W02. План — не вердикт приёмки; wave-gate записи выше остаются источником статуса.
+
 ## Формат вердикта
 - **GREEN:** все контракты доказаны, инварианты соблюдены, findings нет.
 - **GREEN-WITH-FINDINGS:** принято, но есть некритичные findings → наряды следующей волны.

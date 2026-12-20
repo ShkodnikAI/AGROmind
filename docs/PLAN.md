@@ -1,6 +1,7 @@
-# PLAN — волны и наряды
+# PLAN — волны и наряды (живой трекер)
 
-Источник: [01-concept.md](01-concept.md). Метод: [../AGENTS.md](../AGENTS.md). Приёмка: [AUDIT.md](AUDIT.md).
+Источник: [01-concept.md](01-concept.md). **Подробная декомпозиция: [ROADMAP.md](ROADMAP.md)** (acceptance-критерии,
+зависимости, owner-decisions по каждому наряду). Метод: [../AGENTS.md](../AGENTS.md). Приёмка: [AUDIT.md](AUDIT.md).
 Наряды пишет и публикует **Auditor** как issues (`.github/ISSUE_TEMPLATE/naryad.yml`); Agent исполняет.
 Статусы: DONE / IN_PROGRESS / PENDING / BLOCKED / NEEDS_INFO (owner-decision) / DEFERRED / MOVED.
 
@@ -10,10 +11,15 @@
 |---|---|---|
 | **W00** | Скелет repo: документы, процесс, пин mlog, гейты, валидированное mlog-ядро | DONE |
 | **W01** | Auth-поверхность (session_auth MX-004) + реестр садов/растений + age-engine + **local-first PWA** (модель приватности B) | DONE |
-| **W02** | Insolation (ShadeMap embed → SunCalc+MapLibre) + soils (SoilGrids + зоны) + age-engine таблицы доз + карточки помощника + calendar/cron + articles corpus + wizard участка | IN_PROGRESS |
-| **W03** | Treatment-planner (FRAC/IRAC/PHI guardrails + grants) + protection + pruning T1 + Viber-бот + family grants + weather-предупреждения + voice | PENDING |
-| **W04** | Procurement (остатки+рынок+проекция) + market + irrigation wizard/T1 + showcase app-D + hosted demo | PENDING |
-| **C** | Infra: hosted multi-tenant (HUK proxy-шард на пользователя, identity вне mlog, TLS, persistent store). S5-домен готов | PENDING |
+| **W02** | Двойник участка — среда и знания: таблицы доз + calendar/cron + карточки + soils + insolation + wizard участка + articles | IN_PROGRESS (1/6) |
+| **W03** | Защита растений и AI-агент: protection + реестр препаратов + treatment-planner (guardrails + LLM-tier) + inventory-pro + обрезка T1 + advisor-лестница + резистентность | PENDING (наряды опубликованы) |
+| **W04** | Проактивный помощник и каналы: погода/алерты + утренний обход + Viber-бот + family grants + voice + адаптеры каналов | PENDING |
+| **W05** | Закупки, автополив, рынок: procurement-симуляция сезона + market BY + irrigation wizard/T1/T2 | PENDING |
+| **W06** | Платформа и showcase: реестр модулей + контракт + Niwaki Harmony + MCP + app-D (TW↔VM parity) + hosted demo | PENDING |
+| **C** | Infra: hosted multi-tenant (HUK proxy-шард на пользователя, identity вне mlog, TLS, persistent store, K8s). S5-домен готов | PENDING |
+| **R** | Research (P3): обрезка T2 (3D) + irrigation T3 (ET0) + vision-валидация + voice production | P3 |
+
+Детальные карточки нарядов W03–W06, C, R — в [ROADMAP.md](ROADMAP.md).
 
 ## Наряды W00 (скелет) — DONE
 
@@ -28,22 +34,28 @@
 
 | Наряд | Содержание | Гейты | Статус |
 |---|---|---|---|
-| W01-001 | Домен `agents/garden.mlog`: schema, реестр (сорт/подвой/возраст/формировка), age-engine, append-only журнал, экспорт, grant-удаление. 9 нативных тестов | G02,G03,G04 | DONE (#1) |
+| W01-001 | Домен `agents/garden.mlog`: schema, реестр (сорт/подвой/возраст/формировка), age-engine, append-only журнал, экспорт, grant-удаление | G02,G03,G04 | DONE (#1) |
 | W01-002 | Auth-поверхность `main.mlog`: session_auth (MX-004), middleware, requires=[owner], публичные карточки. Живой прогон 15/15 | G02,G03,G05 | DONE (#2) |
-| W01-003 | S5-изоляция домена (owner-scoped SQL, 9/9) — DONE. Облачный tenant-binding **заблокирован платформой 0.42.0** (Hash opaque, нет identity-accessor) → волна **C**. Решение владельца: **B (local-first)** | G02,G03,G04 | DEFERRED→C (#3) |
+| W01-003 | S5-изоляция домена (owner-scoped SQL) — DONE. Облачный tenant-binding **заблокирован платформой 0.42.0** → волна **C**. Решение владельца: **B (local-first)** | G02,G03,G04 | DEFERRED→C (#3) |
 | W01-004 | Local-first PWA `static/app/`: IndexedDB-реестр, age-engine, пересчёт, экспорт/удаление, offline SW, manifest, доступный UI | G01 | DONE (#4) |
 | W01-005 | Wizard участка — перенесён в W02 (сочетается с инсоляцией/грунтами) | G01,G04 | MOVED→W02 (#5) |
 
-## Наряды W02 (инсоляция + грунты + календарь + карточки)
+## Наряды W02 (среда и знания) — IN_PROGRESS
 
 | Наряд | Содержание | Гейты | Статус |
 |---|---|---|---|
-| W02-001 | Age-engine таблицы доз: data-driven нормы (культура × возраст × формировка × грунт) `data/norms/*.json` + детерминированный пересчёт в `agents/garden.mlog` + нативные тесты | G02,G03,G04 | IN_PROGRESS |
-| W02-002 | Calendar/cron: сезонные задачи (BBCH/фенология) + `cron_run` напоминания, детерминированные правила «утренний обход ≤3 дел» + тесты | G02,G03,G04 | PENDING |
-| W02-003 | Карточки помощника: расширение библиотеки `data/cards/` (справка+калькулятор+запрос к ИИ), экспертный byline, рендер в каналах | G02,G03,G04 | PENDING |
-| W02-004 | Soils: SoilGrids REST (pH/SOC/текстура) + ручные зоны; координаты → внешний сервис под clearance (PII_EGRESS gate) | G02,G03,G05 | PENDING |
-| W02-005 | Insolation: ShadeMap embed → свой движок SunCalc+MapLibre (клиент); wizard участка (полигон/ориентация/строения) | G01,G06 | PENDING |
-| W02-006 | Articles corpus: структура экспертных статей (byline, источник, версия), seed-корпус | G01 | PENDING |
+| W02-001 | Таблицы доз: data-driven нормы (культура × возраст × формировка × грунт) `data/norms/*.json` + `DoseFor` + drift-check. 13/13 | G02,G03,G04 | DONE (#6) |
+| W02-002 | Calendar/cron: сезонные задачи (BBCH/фенология) + `cron_run` напоминания + «утренний обход ≤3 дел» + тесты | G02,G03,G04 | PENDING (#7) |
+| W02-003 | Карточки помощника: расширение `data/cards/` (справка+калькулятор+запрос к ИИ), экспертный byline, рендер в каналах | G02,G03,G04 | PENDING (#8) |
+| W02-004 | Soils: SoilGrids REST (pH/SOC/текстура) + ручные зоны; координаты → внешний сервис под clearance (PII_EGRESS gate) | G02,G03,G05 | PENDING (#9) |
+| W02-005 | Insolation: ShadeMap embed → SunCalc+MapLibre (клиент); wizard участка (полигон/ориентация/строения) | G01,G06 | PENDING (#10) |
+| W02-006 | Articles corpus: структура экспертных статей (byline, источник, версия), seed-корпус | G01 | PENDING (#11) |
+
+## Наряды W03 (защита + AI-агент) — PENDING, опубликованы
+
+W03-001 protection · W03-002 реестр препаратов · W03-003 guardrails · W03-004 LLM-tier ·
+W03-005 inventory-pro · W03-006 обрезка T1 · W03-007 advisor-лестница · W03-008 резистентность.
+Acceptance/зависимости — [ROADMAP.md](ROADMAP.md#w03--защита-растений-и-ai-агент-pending).
 
 ## Гейты (обязательные проверки на merge-коммите)
 
@@ -58,10 +70,11 @@
 
 **Мерж только когда все обязательные гейты зелёные на merge-коммите** (AGENTS.md §6).
 Wave-gate: следующая волна ждёт записи приёмки предыдущей ([AUDIT.md](AUDIT.md)).
+Наряд стартует только при Step 0: зависимости в main + gate предыдущей волны записан.
 
-## Приёмочный сценарий MVP (W01–W03)
+## Приёмочный сценарий MVP (W01–W04)
 
-«Регистрация → участок → растение → утренний обход → предупреждение о заморозках →
-карточка-запрос → схема обработки под guardrails → grant → задача календаря».
+«Регистрация → участок → растение → утренний обход (≤3 дел) → предупреждение о заморозках (multi-channel) →
+карточка-запрос → схема обработки под guardrails → grant → задача календаря + резерв остатков».
 На середине принудительно оборвать основной LLM — работа продолжается на детерминированном
 тире без потери контекста, Degraded-событие видно, бюджет показан, мерж только на зелёных гейтах.
