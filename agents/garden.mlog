@@ -103,14 +103,56 @@ pattern NitrogenForPlant(planted_year: Int, current_year: Int) -> Int {
   return NitrogenGrams(PlantAge(planted_year, current_year))
 }
 
+// ---- W02-001: data-driven dose engine (replaces the age*30 placeholder for recalc) ----
+pattern AgeBand(age: Int) -> String {
+  if age < 1 { return "none" }
+  if age <= 3 { return "young" }
+  if age <= 7 { return "juvenile" }
+  if age <= 15 { return "mature" }
+  return "old"
+}
+
+// Trusted literal mirror of data/norms/nitrogen.json (the client/PWA artifact).
+// read_file content is untrusted and would taint the journal sink (S1); the engine therefore
+// uses this literal table. A drift-check test below asserts it matches the JSON file.
+// Authority: regulation/label > this curated baseline (expert verification before production).
+pattern NormsTable() -> Map {
+  return {
+    species: {
+      яблоня: { young: 30, juvenile: 60, mature: 120, old: 90 },
+      груша: { young: 25, juvenile: 55, mature: 110, old: 80 },
+      слива: { young: 20, juvenile: 45, mature: 90, old: 70 },
+      вишня: { young: 18, juvenile: 40, mature: 80, old: 60 },
+      default: { young: 25, juvenile: 50, mature: 100, old: 75 }
+    },
+    training_modifier: { free: 1.0, spindle: 0.8, palmette: 0.85, bush: 0.7, standard: 1.1 },
+    soil_modifier: { loam: 1.0, sandy: 1.15, clay: 0.9, peat: 0.85 }
+  }
+}
+
+pattern DoseFor(species: String, age: Int, training: String, soil: String) -> Int {
+  let band = AgeBand(age)
+  if band == "none" { return 0 }
+  let norms = NormsTable()
+  let base = json_get(norms, "species." + species + "." + band, -1)
+  let b = if base < 0 then json_get(norms, "species.default." + band, 0) else base
+  let tm = json_get(norms, "training_modifier." + training, 1.0)
+  let sm = json_get(norms, "soil_modifier." + soil, 1.0)
+  return round(b * tm * sm)
+}
+
+pattern PlantDose(species: String, planted_year: Int, current_year: Int, training: String, soil: String) -> Int {
+  return DoseFor(species, PlantAge(planted_year, current_year), training, soil)
+}
+
 // Annual rollover: recompute every plant's age-based volume, append ONE journal event.
 pattern AnnualRollover(garden_id: String, current_year: Int) -> String {
-  let rows = query("SELECT species, variety, planted_year FROM plants WHERE garden_id = ?", [garden_id])
+  let rows = query("SELECT species, variety, planted_year, training FROM plants WHERE garden_id = ?", [garden_id])
   let mut total_n = 0
   let mut count = 0
   each r in rows {
     let age = PlantAge(r.planted_year, current_year)
-    total_n = total_n + NitrogenGrams(age)
+    total_n = total_n + DoseFor(r.species, age, r.training, "loam")
     count = count + 1
   }
   let payload = json_encode({ year: current_year, plants: count, total_nitrogen_g: total_n })
@@ -214,7 +256,7 @@ test "annual rollover: totals + append-only journal" {
   AddPlant("t_roll", "груша", "Лада", "айва", 2022, "free")
   let before = EventCount("t_roll")
   let payload = AnnualRollover("t_roll", 2026)
-  assert_contains(payload, "300")
+  assert_contains(payload, "115")
   assert_eq(EventCount("t_roll"), before + 1)
 }
 
@@ -263,4 +305,33 @@ test "S5: grant delete is owner-scoped" {
   let gr2 = grant_issue("db:delete:plants", 300, "once")
   DeletePlantsFor("carol", "g_c", gr2)
   assert_eq(CountPlantsFor("carol", "g_c"), 0)
+}
+
+test "W02 dose table: data-driven by species/age/training/soil" {
+  assert_eq(DoseFor("яблоня", 6, "free", "loam"), 60)
+  assert_eq(DoseFor("яблоня", 6, "spindle", "sandy"), 55)
+  assert_eq(DoseFor("яблоня", 0, "free", "loam"), 0)
+  assert_eq(DoseFor("яблоня", 20, "free", "loam"), 90)
+  assert_eq(DoseFor("груша", 10, "free", "clay"), 99)
+}
+
+test "W02 dose table: unknown species falls back to default" {
+  assert_eq(DoseFor("айва", 6, "free", "loam"), 50)
+}
+
+test "W02 age bands" {
+  assert_eq(AgeBand(0), "none")
+  assert_eq(AgeBand(2), "young")
+  assert_eq(AgeBand(6), "juvenile")
+  assert_eq(AgeBand(10), "mature")
+  assert_eq(AgeBand(20), "old")
+}
+
+test "W02 norms: literal table matches data/norms/nitrogen.json (no drift)" {
+  let file = parse_json(read_file("data/norms/nitrogen.json"))
+  let lit = NormsTable()
+  assert_eq(json_get(lit, "species.яблоня.juvenile", 0), json_get(file, "species.яблоня.juvenile", -1))
+  assert_eq(json_get(lit, "species.груша.mature", 0), json_get(file, "species.груша.mature", -1))
+  assert_eq(json_get(lit, "training_modifier.spindle", 0), json_get(file, "training_modifier.spindle", -1))
+  assert_eq(json_get(lit, "soil_modifier.sandy", 0), json_get(file, "soil_modifier.sandy", -1))
 }

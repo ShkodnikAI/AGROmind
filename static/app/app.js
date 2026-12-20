@@ -8,6 +8,31 @@ const DB_NAME = "agromind";
 const DB_VER = 1;
 const YEAR = new Date().getFullYear();
 
+let NORMS = null;
+async function loadNorms() {
+  try {
+    const res = await fetch("/static/norms.json", { headers: { Accept: "application/json" } });
+    NORMS = await res.json();
+  } catch (e) { NORMS = null; }
+}
+function ageBand(age) {
+  if (age < 1) return "none";
+  if (age <= 3) return "young";
+  if (age <= 7) return "juvenile";
+  if (age <= 15) return "mature";
+  return "old";
+}
+// Mirrors agents/garden.mlog DoseFor (data-driven). Falls back to age*30 floor offline.
+function doseFor(species, age, training, soil) {
+  const band = ageBand(age);
+  if (band === "none") return 0;
+  if (!NORMS) { return age > 12 ? 360 : age * 30; }
+  const sp = NORMS.species[species] || NORMS.species["default"];
+  const base = sp[band];
+  const tm = (NORMS.training_modifier[training] != null) ? NORMS.training_modifier[training] : 1.0;
+  const sm = (NORMS.soil_modifier[soil] != null) ? NORMS.soil_modifier[soil] : 1.0;
+  return Math.round(base * tm * sm);
+}
 function nitrogen(age) {
   if (age < 1) return 0;
   if (age > 12) return 360;
@@ -73,7 +98,7 @@ async function render(db) {
   document.getElementById("empty").style.display = plants.length ? "none" : "block";
   for (const p of plants) {
     const age = plantAge(p.planted_year);
-    const n = nitrogen(age);
+    const n = doseFor(p.species, age, p.training, "loam");
     const li = el("li", { class: "plant" });
     const head = el("div", { class: "plant-head" });
     head.appendChild(el("strong", {}, p.species + " «" + p.variety + "»"));
@@ -104,7 +129,7 @@ async function addPlant(db, data) {
 async function rollover(db) {
   const plants = await allPlants(db);
   let total = 0;
-  for (const p of plants) total += nitrogen(plantAge(p.planted_year));
+  for (const p of plants) total += doseFor(p.species, plantAge(p.planted_year), p.training, "loam");
   const payload = { year: YEAR, plants: plants.length, total_nitrogen_g: total };
   await tx(db, "events", "readwrite", (s) => s.add({ kind: "annual_rollover", payload: JSON.stringify(payload), year: YEAR, at: Date.now() }));
   document.getElementById("summary").textContent =
@@ -138,7 +163,7 @@ async function loadAssistant() {
     box.textContent = "";
     box.appendChild(el("strong", {}, card.title));
     box.appendChild(el("p", {}, "Запрос к помощнику: «" + card.query + "»"));
-    box.appendChild(el("p", { class: "muted" }, "Калькулятор: азот = возраст × 30 г (потолок 360 г). Работает без AI."));
+    box.appendChild(el("p", { class: "muted" }, "Калькулятор: доза по таблице норм (культура × возраст × формировка × грунт). Работает без AI."));
   } catch (e) {
     box.textContent = "Карточка недоступна офлайн — калькулятор возраста и азота выше работает всегда.";
   }
@@ -162,6 +187,7 @@ async function main() {
   }
 
   const db = await openDB();
+  await loadNorms();
   await render(db);
   loadAssistant();
 

@@ -48,6 +48,6 @@
 8. **Имя/бренд:** AGROmind финально?
 9. **Источник Госкаталога РБ/РФ + лицензии FRAC/IRAC таблиц** — верифицировать перед seed (W02/W03).
 10. **Автополив:** есть железо (контроллеры/датчики) или adapter с нуля? (W04)
-11. **W01-003 источник identity (приватность + ADR-0001 addendum):** built-in session_auth даёт role-gate, но не identity в route; taint блокирует ручной парсинг cookie. Варианты A (собственный session-identity слой через sanctioned `redact hash_keyed` + persistent db users — рекомендую) / B (local-first как модель приватности W01, облачный sync позже) / C (шард на прокси, HUK). Факт-база: [research/w01-003-tenant-identity.md](research/w01-003-tenant-identity.md). S5-изоляция домена уже доставлена (9/9 тестов).
-12. **LIM-SAUTH-2 bootstrap:** первый-пользователь-админ или operator-minted invite? (регистрация открыта)
-13. **LIM-SAUTH-3 TLS:** production за Caddy/Cloudflare Tunnel (HUK) — подтвердить; `METALOGOS_REDACT_KEY`/`METALOGOS_HMAC_KEY` — env владельца.
+11. **W01-003 источник identity — РЕШЕНО (раунд 5): B.** Вариант A (свой session-identity слой) заблокирован платформой mlog 0.42.0 (Hash opaque → персистентный credential-store невозможен; identity built-in session_auth не экспонируется route-коду). **W01 = local-first PWA** (данные на устройстве, экспорт/удаление — исполняет «все данные у пользователя»). Облачный multi-tenant = отдельная infra-волна **C** (HUK proxy-шард, identity вне mlog). S5-изоляция домена доставлена (9/9 тестов) и готова для C. Факт-база: [research/w01-003-tenant-identity.md](research/w01-003-tenant-identity.md).
+12. **LIM-SAUTH-2 bootstrap — РЕШЕНО (раунд 5): open** (открытая регистрация для dev/showcase; закрыть перед production).
+13. **LIM-SAUTH-3 TLS:** production за Caddy/Cloudflare Tunnel (HUK) — подтвердить; `METALOGOS_REDACT_KEY`/`METALOGOS_HMAC_KEY` — env владельца. (Открыто, относится к волне C.)
