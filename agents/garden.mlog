@@ -157,6 +157,36 @@ pattern DeletePlants(garden_id: String, g: Grant) -> String {
   return db_execute_with_grant(g, "DELETE FROM plants WHERE garden_id = ?", [garden_id])
 }
 
+
+// ---- Owner-scoped access (S5 default-deny at the domain layer) ----
+// Every read/write is bound to owner_id in SQL: a caller only ever touches their own
+// garden. The HTTP layer obtains owner_id from the authenticated session (W01-003
+// identity-source decision); these patterns enforce isolation regardless of that source.
+pattern AddGardenFor(owner: String, id: String, name: String, region: String, year: Int) -> String {
+  db_insert("gardens", { id: id, owner_id: owner, name: name, region: region, created_year: year })
+  AppendEvent(id, "garden_created", name, year)
+  return id
+}
+
+pattern ListPlantsFor(owner: String, garden_id: String) -> List {
+  return query("SELECT p.id, p.species, p.variety, p.rootstock, p.planted_year, p.training FROM plants p JOIN gardens g ON p.garden_id = g.id WHERE p.garden_id = ? AND g.owner_id = ? ORDER BY p.id", [garden_id, owner])
+}
+
+pattern CountPlantsFor(owner: String, garden_id: String) -> Int {
+  let rows = query("SELECT COUNT(*) AS n FROM plants p JOIN gardens g ON p.garden_id = g.id WHERE p.garden_id = ? AND g.owner_id = ?", [garden_id, owner])
+  return rows[0].n
+}
+
+pattern ExportGardenFor(owner: String, garden_id: String) -> String {
+  let g = query("SELECT id, owner_id, name, region, created_year FROM gardens WHERE id = ? AND owner_id = ?", [garden_id, owner])
+  let plants = ListPlantsFor(owner, garden_id)
+  return json_encode({ garden: g, plants: plants })
+}
+
+pattern DeletePlantsFor(owner: String, garden_id: String, gr: Grant) -> String {
+  return db_execute_with_grant(gr, "DELETE FROM plants WHERE garden_id = ? AND garden_id IN (SELECT id FROM gardens WHERE owner_id = ?)", [garden_id, owner])
+}
+
 // ============================ native tests ============================
 
 test "registry: add garden + plants, parameterized isolation" {
@@ -210,4 +240,27 @@ test "irreversible delete requires a capability grant" {
   let g = IssueDeleteGrant()
   DeletePlants("t_del", g)
   assert_eq(CountPlants("t_del"), 0)
+}
+
+test "S5: owner-scoped read isolation (default-deny)" {
+  AddGardenFor("alice", "g_a", "Сад Алисы", "BY", 2026)
+  AddGardenFor("bob", "g_b", "Сад Боба", "BY", 2026)
+  AddPlant("g_a", "яблоня", "Антоновка", "сеянец", 2020, "free")
+  AddPlant("g_b", "груша", "Лада", "айва", 2022, "free")
+  assert_eq(CountPlantsFor("alice", "g_a"), 1)
+  assert_eq(CountPlantsFor("bob", "g_a"), 0)
+  assert_eq(CountPlantsFor("alice", "g_b"), 0)
+  let exp = ExportGardenFor("bob", "g_a")
+  assert_contains(exp, "[]")
+}
+
+test "S5: grant delete is owner-scoped" {
+  AddGardenFor("carol", "g_c", "Сад Карol", "BY", 2026)
+  AddPlant("g_c", "слива", "Венгерка", "алыча", 2021, "free")
+  let gr = grant_issue("db:delete:plants", 300, "once")
+  DeletePlantsFor("mallory", "g_c", gr)
+  assert_eq(CountPlantsFor("carol", "g_c"), 1)
+  let gr2 = grant_issue("db:delete:plants", 300, "once")
+  DeletePlantsFor("carol", "g_c", gr2)
+  assert_eq(CountPlantsFor("carol", "g_c"), 0)
 }
